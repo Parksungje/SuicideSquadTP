@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using DG.Tweening;
 using TMPro;
@@ -52,8 +51,17 @@ public class AvoidMovementManager : MonoBehaviour
         _p2StartPos = _p2Rb.position;
         _p1StartRot = _p1Rb.rotation;
         _p2StartRot = _p2Rb.rotation;
-        if (_roundWinPanel) { _roundWinPanel.alpha = 0; _roundWinPanel.interactable = false; _roundWinPanel.blocksRaycasts = false; _roundWinPanel.gameObject.SetActive(false); }
-        if (_finalWinPanel) { _finalWinPanel.alpha = 0; _finalWinPanel.interactable = false; _finalWinPanel.blocksRaycasts = false; _finalWinPanel.gameObject.SetActive(false); }
+        HidePanel(_roundWinPanel);
+        HidePanel(_finalWinPanel);
+    }
+
+    private static void HidePanel(CanvasGroup panel)
+    {
+        if (panel == null) return;
+        panel.alpha = 0;
+        panel.interactable = false;
+        panel.blocksRaycasts = false;
+        panel.gameObject.SetActive(false);
     }
 
     public void DisablePlayer(int playerIndex)
@@ -104,21 +112,8 @@ public class AvoidMovementManager : MonoBehaviour
         _p1moveDir = Vector3.zero;
         _p2moveDir = Vector3.zero;
 
-        if (_p1Active)
-        {
-            if (wPressed) _p1moveDir += Vector3.forward;
-            if (sPressed) _p1moveDir += Vector3.back;
-            if (aPressed) _p1moveDir += Vector3.left;
-            if (dPressed) _p1moveDir += Vector3.right;
-        }
-
-        if (_p2Active)
-        {
-            if (upPressed) _p2moveDir += Vector3.forward;
-            if (downPressed) _p2moveDir += Vector3.back;
-            if (leftPressed) _p2moveDir += Vector3.left;
-            if (rightPressed) _p2moveDir += Vector3.right;
-        }
+        if (_p1Active) _p1moveDir = Direction(wPressed, sPressed, aPressed, dPressed);
+        if (_p2Active) _p2moveDir = Direction(upPressed, downPressed, leftPressed, rightPressed);
 
         _p1Sprint = _p1Active && Input.GetKey(_p1SprintKey);
         _p2Sprint = _p2Active && Input.GetKey(_p2SprintKey);
@@ -132,31 +127,43 @@ public class AvoidMovementManager : MonoBehaviour
 
         if (!_roundOver)
         {
-            bool p1Lose = _p1Rb.position.y < _yLoseThreshold || _p1Rb.position.z < _zLoseThreshold;
-            bool p2Lose = _p2Rb.position.y < _yLoseThreshold || _p2Rb.position.z < _zLoseThreshold;
+            bool p1Lose = HasFallen(_p1Rb);
+            bool p2Lose = HasFallen(_p2Rb);
             if (p1Lose && !p2Lose) EndRound(2);
             else if (p2Lose && !p1Lose) EndRound(1);
             else if (p1Lose && p2Lose) EndRound(0);
         }
     }
 
+    private static Vector3 Direction(bool forward, bool back, bool left, bool right)
+    {
+        Vector3 direction = Vector3.zero;
+        if (forward) direction += Vector3.forward;
+        if (back) direction += Vector3.back;
+        if (left) direction += Vector3.left;
+        if (right) direction += Vector3.right;
+        return direction;
+    }
+
+    private bool HasFallen(Rigidbody rb)
+    {
+        return rb.position.y < _yLoseThreshold || rb.position.z < _zLoseThreshold;
+    }
+
     private void ApplyMovement()
     {
-        if (_p1Active && _p1moveDir != Vector3.zero)
-        {
-            float speed = _moveSpeed * (_p1Sprint ? _sprintMultiplier : 1f);
-            _p1Rb.MovePosition(_p1Rb.position + _p1moveDir * speed * Time.fixedDeltaTime);
-            Quaternion targetRotation = Quaternion.LookRotation(_p1moveDir);
-            _p1Rb.MoveRotation(Quaternion.Slerp(_p1Rb.rotation, targetRotation, Time.fixedDeltaTime * 10f));
-        }
+        if (_p1Active) Move(_p1Rb, _p1moveDir, _p1Sprint);
+        if (_p2Active) Move(_p2Rb, _p2moveDir, _p2Sprint);
+    }
 
-        if (_p2Active && _p2moveDir != Vector3.zero)
-        {
-            float speed = _moveSpeed * (_p2Sprint ? _sprintMultiplier : 1f);
-            _p2Rb.MovePosition(_p2Rb.position + _p2moveDir * speed * Time.fixedDeltaTime);
-            Quaternion targetRotation = Quaternion.LookRotation(_p2moveDir);
-            _p2Rb.MoveRotation(Quaternion.Slerp(_p2Rb.rotation, targetRotation, Time.fixedDeltaTime * 10f));
-        }
+    private void Move(Rigidbody rb, Vector3 direction, bool sprint)
+    {
+        if (direction == Vector3.zero) return;
+
+        float speed = _moveSpeed * (sprint ? _sprintMultiplier : 1f);
+        rb.MovePosition(rb.position + direction * speed * Time.fixedDeltaTime);
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRotation, Time.fixedDeltaTime * 10f));
     }
 
     private void HandleRunningSound()
@@ -199,7 +206,7 @@ public class AvoidMovementManager : MonoBehaviour
 
         if (_roundWinPanel)
         {
-            _roundWinText.text = winnerPlayer == 0 ? "公铰何" : (winnerPlayer == 1 ? "P1 铰府" : "P2 铰府");
+            _roundWinText.text = winnerPlayer == 0 ? "氍挫姽攵�" : (winnerPlayer == 1 ? "P1 鞀闺Μ" : "P2 鞀闺Μ");
             _roundWinPanel.gameObject.SetActive(true);
             _roundWinPanel.alpha = 0f;
             _roundWinPanel.DOFade(1f, 0.3f).SetUpdate(true).OnComplete(() =>
@@ -230,7 +237,7 @@ public class AvoidMovementManager : MonoBehaviour
             bool is1Pwin = _p1RoundWins > _p2RoundWins;
             if (_finalWinPanel)
             {
-                _finalWinText.text = is1Pwin ? "P1 快铰!" : "P2 快铰!";
+                _finalWinText.text = is1Pwin ? "P1 鞖办姽!" : "P2 鞖办姽!";
                 _finalWinPanel.gameObject.SetActive(true);
                 _finalWinPanel.alpha = 0f;
                 _finalWinPanel.DOFade(1f, 0.45f).SetUpdate(true).OnComplete(() =>
@@ -253,16 +260,18 @@ public class AvoidMovementManager : MonoBehaviour
         _p2Active = true;
     }
 
+    private static void ResetBody(Rigidbody rb, Vector3 position, Quaternion rotation)
+    {
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.position = position;
+        rb.rotation = rotation;
+    }
+
     private void ResetToStart()
     {
-        _p1Rb.linearVelocity = Vector3.zero;
-        _p1Rb.angularVelocity = Vector3.zero;
-        _p2Rb.linearVelocity = Vector3.zero;
-        _p2Rb.angularVelocity = Vector3.zero;
-        _p1Rb.position = _p1StartPos;
-        _p2Rb.position = _p2StartPos;
-        _p1Rb.rotation = _p1StartRot;
-        _p2Rb.rotation = _p2StartRot;
+        ResetBody(_p1Rb, _p1StartPos, _p1StartRot);
+        ResetBody(_p2Rb, _p2StartPos, _p2StartRot);
         _p1Animator.SetBool(IsRunningHash, false);
         _p2Animator.SetBool(IsRunningHash, false);
         wPressed = aPressed = sPressed = dPressed = false;
@@ -273,15 +282,13 @@ public class AvoidMovementManager : MonoBehaviour
         SafeStop("AvoidBall_Run");
     }
 
-    private void SafePlay(string key)
+    private static void SafePlay(string key)
     {
-        var sm = SoundManager.Instance;
-        if (sm != null) sm.Play(key);
+        if (SoundManager.Instance != null) SoundManager.Instance.Play(key);
     }
 
-    private void SafeStop(string key)
+    private static void SafeStop(string key)
     {
-        var sm = SoundManager.Instance;
-        if (sm != null) sm.Stop(key);
+        if (SoundManager.Instance != null) SoundManager.Instance.Stop(key);
     }
 }

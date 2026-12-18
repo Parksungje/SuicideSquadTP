@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
 using Tild.Menu;
@@ -333,9 +332,7 @@ public class GreenLightRedLight : MonoBehaviour
         }
         if (finishText)
         {
-            //string name = winner == player1 ? "Player 1" : "Player 2";
-            //finishText.text = name + " WIN!";
-            finishText.text = "°ÔÀÓ Á¾·á!";
+            finishText.text = "ê²Œìž„ ì¢…ë£Œ!";
 
             finishText.transform.localScale = Vector3.one * 20f;
 

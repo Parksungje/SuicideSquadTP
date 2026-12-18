@@ -1,7 +1,6 @@
 using Code.Player;
 using System;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 [CreateAssetMenu(fileName = "AvoidBall Input", menuName = "SJ/GameSO/AvoidBall", order = 0)]

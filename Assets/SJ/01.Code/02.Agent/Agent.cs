@@ -11,7 +11,6 @@ namespace Code.Agents
 
         public virtual void Awake()
         {
-            //_components = new Dictionary<Type, IComponent>();
             AddComponent();
             InitializeComponents();
         }
@@ -33,7 +32,6 @@ namespace Code.Agents
 
         public T GetCompo<T>()
         {
-            // 이 메서드는 나중에 변경되니까 일단은 함수로 만들어둔다.
             if (_components.TryGetValue(typeof(T), out IComponent component))
                 return (T)component;
 

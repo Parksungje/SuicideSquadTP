@@ -133,10 +133,7 @@ public class RunningGameManager : MonoBehaviour
     {
         _gameEnded = true;
         string resultMsg;
-        //if (p1Score > p2Score) resultMsg = "P1 ½Â¸®!";
-        //else if (p1Score < p2Score) resultMsg = "P2 ½Â¸®!";
-        //else resultMsg = "¹«½ÂºÎ!";
-        resultMsg = "°ÔÀÓ Á¾·á!";
+        resultMsg = "ê²Œìž„ ì¢…ë£Œ!";
         resultText.text = resultMsg;
         resultPanel.gameObject.SetActive(true);
         resultPanel.alpha = 0;

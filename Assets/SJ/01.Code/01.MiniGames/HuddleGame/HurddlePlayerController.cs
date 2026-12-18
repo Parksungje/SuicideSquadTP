@@ -132,7 +132,6 @@ namespace SJ.Minigames.Hurdle
         {
             if (!_canControl || !_canJump || !IsGrounded()) return;
 
-            // 점프 사운드
             SoundManager.Instance.Play("Hurdle_Jump");
 
             TimingGrade grade = EvaluateJumpTiming();
@@ -146,7 +145,6 @@ namespace SJ.Minigames.Hurdle
             animator?.SetTrigger(HashJump);
             StartCoroutine(Co_JumpCooldown());
 
-            // 퍼펙트 사운드
             if (grade == TimingGrade.Perfect)
                 SoundManager.Instance.Play("Hurdle_Perfact");
         }

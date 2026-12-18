@@ -40,10 +40,10 @@ public class ScoreComponent : MonoBehaviour
                     _scoreText.text = $"-{_scorePM}";
                     break;
                 case ScoreType.Times:
-                    _scoreText.text = $"¡¿{_scoreTD}";
+                    _scoreText.text = $"Ã—{_scoreTD}";
                     break;
                 case ScoreType.Divide:
-                    _scoreText.text = $"¡À{_scoreTD}";
+                    _scoreText.text = $"Ã·{_scoreTD}";
                     break;
             }
         }

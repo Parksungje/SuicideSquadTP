@@ -1,5 +1,4 @@
 ﻿using Code.Agents;
-using System;
 using UnityEngine;
 
 public class WeaponController : MonoBehaviour, IComponent
